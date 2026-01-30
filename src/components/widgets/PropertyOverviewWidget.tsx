@@ -1,10 +1,13 @@
 /**
  * PropertyOverviewWidget
- * Multi-property summary view for GMs
+ * Multi-property summary view for GMs with hotel color coding
  */
 
-import { Building, TrendingUp, TrendingDown, AlertCircle } from 'lucide-react';
+import { TrendingUp, TrendingDown, AlertCircle } from 'lucide-react';
 import { cn, formatCurrency, formatPercent } from '../../lib/utils';
+import { useDashboardStore } from '../../lib/stores/dashboardStore';
+import { getHotelColorById } from '../../lib/hotelColors';
+import { SortControls } from '../shared/SortControls';
 import type { Widget } from '../../lib/widgets/types';
 
 interface PropertyOverviewWidgetProps {
@@ -69,10 +72,38 @@ const MOCK_PROPERTIES: PropertySummary[] = [
 ];
 
 export function PropertyOverviewWidget({ widget: _widget }: PropertyOverviewWidgetProps) {
-  const properties = MOCK_PROPERTIES;
+  const { selectedPropertyIds, hotelColors, sortField, sortDirection } = useDashboardStore();
+
+  // Filter by selected properties
+  const filteredProperties = MOCK_PROPERTIES.filter(p => selectedPropertyIds.includes(p.id));
+
+  // Sort the data
+  const sortedProperties = [...filteredProperties].sort((a, b) => {
+    let comparison = 0;
+    switch (sortField) {
+      case 'name':
+        comparison = a.name.localeCompare(b.name);
+        break;
+      case 'occupancy':
+        comparison = a.occupancy - b.occupancy;
+        break;
+      case 'revenue':
+        comparison = a.revenue - b.revenue;
+        break;
+      case 'checkIns':
+        comparison = a.checkIns - b.checkIns;
+        break;
+      case 'alerts':
+        comparison = a.alerts - b.alerts;
+        break;
+      default:
+        comparison = a.name.localeCompare(b.name);
+    }
+    return sortDirection === 'asc' ? comparison : -comparison;
+  });
 
   // Portfolio totals
-  const totals = properties.reduce(
+  const totals = sortedProperties.reduce(
     (acc, p) => ({
       revenue: acc.revenue + p.revenue,
       checkIns: acc.checkIns + p.checkIns,
@@ -82,9 +113,9 @@ export function PropertyOverviewWidget({ widget: _widget }: PropertyOverviewWidg
     { revenue: 0, checkIns: 0, checkOuts: 0, alerts: 0 }
   );
 
-  const avgOccupancy = Math.round(
-    properties.reduce((sum, p) => sum + p.occupancy, 0) / properties.length
-  );
+  const avgOccupancy = sortedProperties.length > 0
+    ? Math.round(sortedProperties.reduce((sum, p) => sum + p.occupancy, 0) / sortedProperties.length)
+    : 0;
 
   const TrendIcon = ({ trend }: { trend: 'up' | 'down' | 'flat' }) => {
     if (trend === 'up') return <TrendingUp className="w-3 h-3 text-green-500" />;
@@ -114,6 +145,19 @@ export function PropertyOverviewWidget({ widget: _widget }: PropertyOverviewWidg
         </div>
       </div>
 
+      {/* Sort Controls */}
+      <div className="mb-3">
+        <SortControls
+          options={[
+            { field: 'name', label: 'Name' },
+            { field: 'occupancy', label: 'Occupancy' },
+            { field: 'revenue', label: 'Revenue' },
+            { field: 'alerts', label: 'Alerts' },
+          ]}
+          compact
+        />
+      </div>
+
       {/* Properties Table */}
       <div className="flex-1 overflow-y-auto">
         <table className="w-full text-sm">
@@ -127,67 +171,72 @@ export function PropertyOverviewWidget({ widget: _widget }: PropertyOverviewWidg
             </tr>
           </thead>
           <tbody>
-            {properties.map((property) => (
-              <tr
-                key={property.id}
-                className="border-b border-gray-100 hover:bg-gray-50 cursor-pointer"
-              >
-                <td className="py-3">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded bg-gray-100 flex items-center justify-center">
-                      <Building className="w-4 h-4 text-gray-500" />
+            {sortedProperties.map((property) => {
+              const colorId = hotelColors[property.id] || 'blue';
+              const color = getHotelColorById(colorId);
+
+              return (
+                <tr
+                  key={property.id}
+                  className={cn('border-b border-gray-100 hover:bg-gray-50 cursor-pointer', color.bgHover)}
+                >
+                  <td className="py-3">
+                    <div className="flex items-center gap-2">
+                      <div className={cn('w-8 h-8 rounded flex items-center justify-center', color.bg)}>
+                        <span className={cn('w-3 h-3 rounded-full', color.primary.replace('text-', 'bg-'))} />
+                      </div>
+                      <div>
+                        <div className={cn('font-semibold', color.primary)}>{property.shortName}</div>
+                        <div className="text-xs text-gray-500">{property.name}</div>
+                      </div>
                     </div>
-                    <div>
-                      <div className="font-medium text-gray-900">{property.shortName}</div>
-                      <div className="text-xs text-gray-500">{property.name}</div>
+                  </td>
+                  <td className="py-3 text-center">
+                    <div className="inline-flex items-center gap-1">
+                      <span
+                        className={cn(
+                          'font-semibold',
+                          property.occupancy >= 80 ? 'text-green-600' : property.occupancy >= 60 ? 'text-amber-600' : 'text-red-600'
+                        )}
+                      >
+                        {property.occupancy}%
+                      </span>
+                      <TrendIcon trend={property.occupancyTrend} />
                     </div>
-                  </div>
-                </td>
-                <td className="py-3 text-center">
-                  <div className="inline-flex items-center gap-1">
-                    <span
-                      className={cn(
-                        'font-semibold',
-                        property.occupancy >= 80 ? 'text-green-600' : property.occupancy >= 60 ? 'text-amber-600' : 'text-red-600'
-                      )}
-                    >
-                      {property.occupancy}%
-                    </span>
-                    <TrendIcon trend={property.occupancyTrend} />
-                  </div>
-                </td>
-                <td className="py-3 text-right">
-                  <div className="inline-flex items-center gap-1">
-                    <span className="font-medium text-gray-900">
-                      {formatCurrency(property.revenue)}
-                    </span>
-                    <TrendIcon trend={property.revenueTrend} />
-                  </div>
-                </td>
-                <td className="py-3 text-center">
-                  <span className="text-green-600">{property.checkIns}</span>
-                  <span className="text-gray-400 mx-1">/</span>
-                  <span className="text-orange-600">{property.checkOuts}</span>
-                </td>
-                <td className="py-3 text-center">
-                  {property.alerts > 0 ? (
-                    <span
-                      className={cn(
-                        'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs',
-                        property.alertSeverity === 'high' && 'bg-red-100 text-red-700',
-                        property.alertSeverity === 'medium' && 'bg-amber-100 text-amber-700',
-                        property.alertSeverity === 'low' && 'bg-blue-100 text-blue-700'
-                      )}
-                    >
-                      <AlertCircle className="w-3 h-3" />
-                      {property.alerts}
-                    </span>
-                  ) : (
-                    <span className="text-gray-400">-</span>
-                  )}
-                </td>
-              </tr>
-            ))}
+                  </td>
+                  <td className="py-3 text-right">
+                    <div className="inline-flex items-center gap-1">
+                      <span className="font-medium text-gray-900">
+                        {formatCurrency(property.revenue)}
+                      </span>
+                      <TrendIcon trend={property.revenueTrend} />
+                    </div>
+                  </td>
+                  <td className="py-3 text-center">
+                    <span className="text-green-600">{property.checkIns}</span>
+                    <span className="text-gray-400 mx-1">/</span>
+                    <span className="text-orange-600">{property.checkOuts}</span>
+                  </td>
+                  <td className="py-3 text-center">
+                    {property.alerts > 0 ? (
+                      <span
+                        className={cn(
+                          'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs',
+                          property.alertSeverity === 'high' && 'bg-red-100 text-red-700',
+                          property.alertSeverity === 'medium' && 'bg-amber-100 text-amber-700',
+                          property.alertSeverity === 'low' && 'bg-blue-100 text-blue-700'
+                        )}
+                      >
+                        <AlertCircle className="w-3 h-3" />
+                        {property.alerts}
+                      </span>
+                    ) : (
+                      <span className="text-gray-400">-</span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

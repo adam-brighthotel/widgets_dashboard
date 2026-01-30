@@ -7,6 +7,10 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Widget, DashboardTemplate, Property, WidgetSize } from '../widgets/types';
 import { FRONT_DESK_TEMPLATE, createLayoutFromTemplate } from '../widgets/templates';
+import { DEFAULT_HOTEL_COLORS } from '../hotelColors';
+
+export type SortField = 'name' | 'occupancy' | 'revenue' | 'checkIns' | 'checkOuts' | 'alerts';
+export type SortDirection = 'asc' | 'desc';
 
 interface DashboardState {
   // Current widgets on the dashboard
@@ -25,6 +29,13 @@ interface DashboardState {
   properties: Property[];
   selectedPropertyIds: string[];
 
+  // Hotel colors (propertyId -> colorId)
+  hotelColors: Record<string, string>;
+
+  // Sorting
+  sortField: SortField;
+  sortDirection: SortDirection;
+
   // Actions
   setWidgets: (widgets: Widget[]) => void;
   addWidget: (widget: Widget) => void;
@@ -40,6 +51,14 @@ interface DashboardState {
   setProperties: (properties: Property[]) => void;
   selectProperties: (propertyIds: string[]) => void;
   toggleProperty: (propertyId: string) => void;
+
+  // Hotel color actions
+  setHotelColor: (propertyId: string, colorId: string) => void;
+
+  // Sorting actions
+  setSortField: (field: SortField) => void;
+  setSortDirection: (direction: SortDirection) => void;
+  toggleSortDirection: () => void;
 
   resetToTemplate: () => void;
 }
@@ -58,6 +77,9 @@ export const useDashboardStore = create<DashboardState>()(
         { id: 'prop-3', name: 'Beach Resort', shortName: 'BCH' },
       ],
       selectedPropertyIds: ['prop-1', 'prop-2', 'prop-3'],
+      hotelColors: DEFAULT_HOTEL_COLORS,
+      sortField: 'name',
+      sortDirection: 'asc',
 
       // Widget management
       setWidgets: (widgets) => set({ widgets }),
@@ -124,6 +146,23 @@ export const useDashboardStore = create<DashboardState>()(
           };
         }),
 
+      // Hotel color management
+      setHotelColor: (propertyId, colorId) =>
+        set((state) => ({
+          hotelColors: {
+            ...state.hotelColors,
+            [propertyId]: colorId,
+          },
+        })),
+
+      // Sorting
+      setSortField: (sortField) => set({ sortField }),
+      setSortDirection: (sortDirection) => set({ sortDirection }),
+      toggleSortDirection: () =>
+        set((state) => ({
+          sortDirection: state.sortDirection === 'asc' ? 'desc' : 'asc',
+        })),
+
       // Reset
       resetToTemplate: () => {
         const state = get();
@@ -140,6 +179,9 @@ export const useDashboardStore = create<DashboardState>()(
         widgets: state.widgets,
         currentTemplateId: state.currentTemplateId,
         selectedPropertyIds: state.selectedPropertyIds,
+        hotelColors: state.hotelColors,
+        sortField: state.sortField,
+        sortDirection: state.sortDirection,
       }),
     }
   )
