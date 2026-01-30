@@ -34,7 +34,7 @@ export interface WidgetConfig {
   showTrend?: boolean;
   timeRange?: 'today' | 'week' | 'month';
   propertyFilter?: string[];
-  alertThreshold?: number;
+  alertThreshold?: 'low' | 'medium' | 'high' | 'critical';
   [key: string]: unknown;
 }
 

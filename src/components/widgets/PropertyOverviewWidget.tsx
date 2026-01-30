@@ -3,7 +3,7 @@
  * Multi-property summary view for GMs
  */
 
-import { Building, TrendingUp, TrendingDown, AlertCircle, Users, DollarSign } from 'lucide-react';
+import { Building, TrendingUp, TrendingDown, AlertCircle } from 'lucide-react';
 import { cn, formatCurrency, formatPercent } from '../../lib/utils';
 import type { Widget } from '../../lib/widgets/types';
 
@@ -68,7 +68,7 @@ const MOCK_PROPERTIES: PropertySummary[] = [
   },
 ];
 
-export function PropertyOverviewWidget({ widget }: PropertyOverviewWidgetProps) {
+export function PropertyOverviewWidget({ widget: _widget }: PropertyOverviewWidgetProps) {
   const properties = MOCK_PROPERTIES;
 
   // Portfolio totals

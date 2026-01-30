@@ -47,7 +47,7 @@ const STATUS_CONFIG: Record<RoomStatus, { color: string; bg: string; label: stri
   checkout: { color: 'text-purple-600', bg: 'bg-purple-100', label: 'Checkout', icon: Clock },
 };
 
-export function RoomStatusWidget({ widget }: RoomStatusWidgetProps) {
+export function RoomStatusWidget({ widget: _widget }: RoomStatusWidgetProps) {
   const rooms = MOCK_ROOMS;
 
   // Count by status

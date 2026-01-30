@@ -6,7 +6,6 @@
 import { useState } from 'react';
 import {
   LayoutDashboard,
-  Settings,
   Plus,
   Pencil,
   Check,
@@ -17,7 +16,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useDashboardStore } from '../../lib/stores/dashboardStore';
-import { DASHBOARD_TEMPLATES, getTemplateById } from '../../lib/widgets/templates';
+import { getTemplateById } from '../../lib/widgets/templates';
 
 interface DashboardHeaderProps {
   onOpenTemplateSelector: () => void;

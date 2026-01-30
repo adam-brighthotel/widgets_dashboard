@@ -5,11 +5,10 @@
 
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, Maximize2, Minimize2, X, Settings } from 'lucide-react';
+import { GripVertical, Maximize2, Minimize2, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useDashboardStore } from '../../lib/stores/dashboardStore';
 import type { Widget, WidgetSize } from '../../lib/widgets/types';
-import { GRID_SIZES } from '../../lib/widgets/types';
 
 interface WidgetWrapperProps {
   widget: Widget;

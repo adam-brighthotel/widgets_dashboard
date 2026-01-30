@@ -3,9 +3,9 @@
  * Displays today's checkouts and late checkout alerts
  */
 
-import { LogOut, Clock, AlertTriangle, CheckCircle } from 'lucide-react';
+import { LogOut, Clock, AlertTriangle } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import type { Widget, WidgetData, ActionableItem } from '../../lib/widgets/types';
+import type { Widget, WidgetData } from '../../lib/widgets/types';
 
 interface DeparturesWidgetProps {
   widget: Widget;
@@ -43,7 +43,7 @@ const MOCK_DATA: WidgetData = {
   ],
 };
 
-export function DeparturesWidget({ widget }: DeparturesWidgetProps) {
+export function DeparturesWidget({ widget: _widget }: DeparturesWidgetProps) {
   const data = MOCK_DATA;
 
   return (

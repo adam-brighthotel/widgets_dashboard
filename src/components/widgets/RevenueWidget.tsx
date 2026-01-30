@@ -24,7 +24,7 @@ const MOCK_DATA = {
   },
 };
 
-export function RevenueWidget({ widget }: RevenueWidgetProps) {
+export function RevenueWidget({ widget: _widget }: RevenueWidgetProps) {
   const data = MOCK_DATA;
   const percentOfTarget = Math.round((data.value / data.target) * 100);
 

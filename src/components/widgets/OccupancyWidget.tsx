@@ -3,7 +3,7 @@
  * Displays current occupancy rate with trend
  */
 
-import { Percent, TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import type { Widget } from '../../lib/widgets/types';
 
@@ -12,17 +12,22 @@ interface OccupancyWidgetProps {
 }
 
 // Mock data
-const MOCK_DATA = {
+const MOCK_DATA: {
+  value: number;
+  target: number;
+  trend: 'up' | 'down' | 'flat';
+  trendValue: string;
+  previousDay: number;
+} = {
   value: 78,
   target: 85,
-  trend: 'up' as const,
+  trend: 'up',
   trendValue: '+5%',
   previousDay: 73,
 };
 
-export function OccupancyWidget({ widget }: OccupancyWidgetProps) {
+export function OccupancyWidget({ widget: _widget }: OccupancyWidgetProps) {
   const data = MOCK_DATA;
-  const isAboveTarget = data.value >= data.target;
 
   const TrendIcon = data.trend === 'up' ? TrendingUp : data.trend === 'down' ? TrendingDown : Minus;
 

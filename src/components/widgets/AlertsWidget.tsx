@@ -3,7 +3,7 @@
  * Displays actionable alerts and notifications
  */
 
-import { Bell, AlertTriangle, AlertCircle, Info, CheckCircle } from 'lucide-react';
+import { Bell, AlertTriangle, AlertCircle, Info } from 'lucide-react';
 import { cn, getRelativeTime } from '../../lib/utils';
 import type { Widget, Alert } from '../../lib/widgets/types';
 
@@ -60,7 +60,7 @@ const MOCK_ALERTS: Alert[] = [
   },
 ];
 
-export function AlertsWidget({ widget }: AlertsWidgetProps) {
+export function AlertsWidget({ widget: _widget }: AlertsWidgetProps) {
   const alerts = MOCK_ALERTS;
 
   const getSeverityIcon = (severity: Alert['severity']) => {

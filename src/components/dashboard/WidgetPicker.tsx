@@ -16,7 +16,6 @@ import {
   Building,
   X,
 } from 'lucide-react';
-import { cn } from '../../lib/utils';
 import { useDashboardStore } from '../../lib/stores/dashboardStore';
 import { WIDGET_METADATA } from '../../lib/widgets/registry';
 import { generateId } from '../../lib/utils';

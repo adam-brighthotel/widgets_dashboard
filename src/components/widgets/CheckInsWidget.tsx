@@ -3,7 +3,7 @@
  * Displays today's arrivals with status indicators
  */
 
-import { LogIn, AlertCircle, CheckCircle, Clock, CreditCard, IdCard } from 'lucide-react';
+import { LogIn, CheckCircle, Clock, CreditCard, IdCard } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import type { Widget, WidgetData, ActionableItem } from '../../lib/widgets/types';
 
@@ -55,7 +55,7 @@ const MOCK_DATA: WidgetData = {
   ],
 };
 
-export function CheckInsWidget({ widget }: CheckInsWidgetProps) {
+export function CheckInsWidget({ widget: _widget }: CheckInsWidgetProps) {
   const data = MOCK_DATA;
 
   const getStatusIcon = (status: ActionableItem['status']) => {

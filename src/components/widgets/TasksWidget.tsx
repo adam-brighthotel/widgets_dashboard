@@ -54,7 +54,7 @@ const MOCK_TASKS: Task[] = [
   },
 ];
 
-export function TasksWidget({ widget }: TasksWidgetProps) {
+export function TasksWidget({ widget: _widget }: TasksWidgetProps) {
   const tasks = MOCK_TASKS;
 
   const getPriorityColor = (priority: Task['priority']) => {

@@ -3,7 +3,7 @@
  * Displays rooms waiting to be cleaned
  */
 
-import { Sparkles, Clock, User, CheckCircle, ArrowRight } from 'lucide-react';
+import { Clock, User, ArrowRight } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import type { Widget } from '../../lib/widgets/types';
 
@@ -84,7 +84,7 @@ const PRIORITY_CONFIG = {
   normal: { label: 'Normal', color: 'text-gray-600', bg: 'bg-gray-100', border: 'border-gray-200' },
 };
 
-export function HousekeepingQueueWidget({ widget }: HousekeepingQueueWidgetProps) {
+export function HousekeepingQueueWidget({ widget: _widget }: HousekeepingQueueWidgetProps) {
   const queue = MOCK_QUEUE;
 
   // Group by type
