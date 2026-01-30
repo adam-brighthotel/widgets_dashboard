@@ -1,0 +1,9 @@
+export { CheckInsWidget } from './CheckInsWidget';
+export { DeparturesWidget } from './DeparturesWidget';
+export { RoomStatusWidget } from './RoomStatusWidget';
+export { AlertsWidget } from './AlertsWidget';
+export { OccupancyWidget } from './OccupancyWidget';
+export { RevenueWidget } from './RevenueWidget';
+export { TasksWidget } from './TasksWidget';
+export { HousekeepingQueueWidget } from './HousekeepingQueueWidget';
+export { PropertyOverviewWidget } from './PropertyOverviewWidget';
